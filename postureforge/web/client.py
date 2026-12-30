@@ -17,7 +17,8 @@ from urllib.parse import urljoin, urlsplit
 from postureforge import __version__
 from postureforge.scope import Scope, is_loopback, split_origin
 
-MAX_BODY = 1_000_000
+# Pages made with page builders can be larger than 1 MB.
+MAX_BODY = 5_000_000
 # Seconds to wait before each new try when a connection drops or times out.
 RETRY_WAITS = (0, 5)
 REDIRECTS = {301, 302, 303, 307, 308}
