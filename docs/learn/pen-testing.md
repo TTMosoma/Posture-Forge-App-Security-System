@@ -118,7 +118,7 @@ These are deliberate gaps, worth a line so you know what the checks do *not* pro
 
 - **Blind injection** (no error shown): would need timing or true/false comparisons.
 - **POST and JSON-body inputs**: only query-string inputs are probed so far.
-- **Multi-step and passwordless sign-in** (email codes, passkeys): `Session` does
-  form and token logins today.
+- **Multi-step or passwordless sign-in** (for example emailed one-time codes or
+  passkeys): only form-cookie and token logins are supported today.
 - **Function-level access** (a normal user reaching an admin action) as distinct
   from object-level access.
