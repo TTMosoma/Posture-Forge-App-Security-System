@@ -16,6 +16,7 @@ Read them in this order. Each feature only needs the ones before it.
 | [Cookies, CORS and page content](web-browser.md) | Sessions, other sites, and what a page loads |
 | [Exposed files and pages](web-exposure.md) | Things that should not be reachable |
 | [Encryption](web-transport.md) | HTTPS, TLS versions, certificates |
+| [Reading source code](code-reading.md) | Injection, missing access checks and secrets in the code |
 
 ## A good order to build in
 
@@ -82,4 +83,5 @@ Code: `postureforge/web/checks/example.py`
 
 | Date | Change |
 |---|---|
+| 2026-12-30 | Reading source code: 9 checks, `postureforge code` |
 | 2026-12-30 | First version: the core and the 25 web checks of v0.1 |
