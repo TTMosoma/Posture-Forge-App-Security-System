@@ -1,0 +1,10 @@
+# Copy this file to postureforge.toml and list only systems you own or have
+# written permission to test. PostureForge refuses to scan anything else.
+# (Addresses on your own machine, such as http://localhost:4200, need no entry.)
+
+[[targets]]
+name = "my-site"
+url = "https://www.example.com"
+authorised_by = "I own this site"
+# Optional: extra pages to check, such as a login page, which often sets cookies.
+paths = ["/", "/login"]
