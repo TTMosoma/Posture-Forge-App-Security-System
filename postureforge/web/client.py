@@ -64,7 +64,11 @@ class Client:
         self.delay = delay
 
     def request(
-        self, url: str, method: str = "GET", headers: dict[str, str] | None = None
+        self,
+        url: str,
+        method: str = "GET",
+        headers: dict[str, str] | None = None,
+        body: bytes | None = None,
     ) -> Response:
         self.scope.require(url)
         scheme, host, port = split_origin(url)
@@ -89,6 +93,7 @@ class Client:
             connection.request(
                 method,
                 path,
+                body=body,
                 headers={"User-Agent": f"PostureForge/{__version__}", **(headers or {})},
             )
             reply = connection.getresponse()

@@ -8,3 +8,4 @@ dist/
 # Scan results and target lists describe real weaknesses. Never commit them.
 reports/
 postureforge.toml
+pentest.toml

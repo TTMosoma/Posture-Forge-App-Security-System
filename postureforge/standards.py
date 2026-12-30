@@ -12,6 +12,7 @@ from postureforge.models import Reference
 # OWASP Application Security Verification Standard 5.0. (L1) is the baseline
 # level and (L3) the strictest.
 _ASVS = {
+    "1.2.4": "(L1) Database queries use parameters or an ORM, never built by joining strings",
     "3.3.1": "(L1) Cookies have the Secure attribute",
     "3.3.2": "(L2) Cookies set SameSite to suit their purpose",
     "3.3.4": "(L2) Cookies that scripts must not read have HttpOnly",
@@ -33,12 +34,15 @@ _ASVS = {
     "13.4.5": "(L2) API docs and monitoring pages are not exposed by accident",
     "13.4.6": "(L3) Detailed version information is not exposed",
     "13.4.7": "(L3) The web server only serves the file types it should",
+    "8.2.2": "(L1) Access to each object is restricted to consumers allowed that object (stops IDOR/BOLA)",
+    "8.3.1": "(L1) Authorization is enforced on the server, not by client-side code",
 }
 
 _TOP10 = {
     "A01": "Broken Access Control",
     "A02": "Security Misconfiguration",
     "A04": "Cryptographic Failures",
+    "A05": "Injection",
     "A08": "Software or Data Integrity Failures",
     "A10": "Mishandling of Exceptional Conditions",
 }
@@ -54,6 +58,9 @@ _WSTG = {
     "CONF-07": "Test HTTP Strict Transport Security",
     "CONF-12": "Testing for Content Security Policy",
     "CONF-14": "Test Other HTTP Security Header Misconfigurations",
+    "INPV-05": "Testing for SQL Injection",
+    "ATHZ-02": "Bypassing Authorization Schema",
+    "ATHZ-04": "Testing for Insecure Direct Object References",
     "IDNT-04": "Testing for Account Enumeration and Guessable User Account",
     "SESS-02": "Testing for Cookies Attributes",
     "ERRH-02": "Testing for Stack Traces",
@@ -65,7 +72,10 @@ _WSTG = {
 }
 
 _CWE = {
+    89: "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
     200: "Exposure of Sensitive Information to an Unauthorized Actor",
+    285: "Improper Authorization",
+    639: "Authorization Bypass Through User-Controlled Key",
     209: "Generation of Error Message Containing Sensitive Information",
     295: "Improper Certificate Validation",
     319: "Cleartext Transmission of Sensitive Information",
@@ -91,6 +101,14 @@ _GUIDES = {
     "tls": (
         "Transport Layer Security Cheat Sheet",
         "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+    ),
+    "injection": (
+        "SQL Injection Prevention Cheat Sheet",
+        "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+    ),
+    "authz": (
+        "Authorization Cheat Sheet",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
     ),
 }
 

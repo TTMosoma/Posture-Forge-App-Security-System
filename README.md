@@ -37,11 +37,26 @@ postureforge checks                 # list every check
 postureforge explain PF-WEB-011     # one check in full
 ```
 
+## Find flaws in the app's own logic (pen testing)
+
+The scan above looks from the outside, without signing in. To find flaws in the app's own
+logic, such as SQL injection or one user reading another user's data, PostureForge can sign
+in and probe a **test copy** of your app:
+
+```
+postureforge pentest-demo                  # a weak practice app, on your computer only
+postureforge pentest                        # reads pentest.toml, in a second terminal
+```
+
+Copy `pentest.example.toml` to `pentest.toml` and point it at your test copy. These checks
+send attack-shaped requests, so `pentest.toml` must set `active_testing_authorised = true`
+and the target must still be loopback or a listed site. **Never run them on a live site.**
+git ignores `pentest.toml` because it holds passwords.
+
 ## What it cannot tell you
 
-It looks from the outside, without signing in. It does not find flaws in your app's own
-logic, such as SQL injection or one user seeing another's data. "Unclear" means a check
-got no answer, which is not a pass.
+A scan looks from the outside, without signing in, so a clean scan is not proof the app is
+secure. "Unclear" means a check got no answer, which is not a pass.
 
 ## Use it in a build
 

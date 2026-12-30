@@ -30,7 +30,8 @@ def check(**details) -> Callable[[Callable[[Any], Outcome]], Callable[[Any], Out
 
 
 def all_checks(area: str | None = None) -> list[Check]:
-    import postureforge.web.checks  # noqa: F401  (importing registers the checks)
+    import postureforge.pentest.checks  # noqa: F401  (importing registers the checks)
+    import postureforge.web.checks  # noqa: F401
 
     return sorted(
         (c for c in _checks.values() if area in (None, c.area)), key=lambda c: c.id
