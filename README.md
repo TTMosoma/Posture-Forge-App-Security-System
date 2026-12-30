@@ -27,7 +27,7 @@ Copy `postureforge.example.toml` to `postureforge.toml`, list your site, then ru
 any site that is not listed, and git ignores the list and the reports because they
 describe real weaknesses.
 
-A scan sends about 80 small, read-only requests. It never signs in, submits a form or
+A scan of one page sends roughly 40 to 80 small, read-only requests. It never signs in, submits a form or
 guesses a password. A firewall may still notice it.
 
 ## Learn from it
