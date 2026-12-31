@@ -37,6 +37,8 @@ postureforge checks                 # list every check
 postureforge explain PF-WEB-011     # one check in full
 ```
 
+[docs/learn/](docs/learn/README.md) explains how every feature works, and how to rebuild it in .NET.
+
 ## What it cannot tell you
 
 It looks from the outside, without signing in. It does not find flaws in your app's own

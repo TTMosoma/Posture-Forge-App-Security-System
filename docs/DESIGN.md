@@ -54,6 +54,9 @@ def my_check(ctx):
 Then add a weakness for it to the demo site in `web/demo.py`. The tests fail until the
 weak site triggers the check and the hardened one passes it.
 
+Last, describe it in [docs/learn/](learn/README.md), so that it can be understood and rebuilt in
+.NET. The tests fail until the entry is there.
+
 ## Add an area
 
 Cloud and network checks use `area="cloud"` or `area="network"` with their own context
