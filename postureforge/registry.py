@@ -1,7 +1,7 @@
 """Where checks register themselves.
 
-Each check belongs to an area. "web" is the only area so far. A cloud or network
-module adds its own area: it registers checks with @check(area="cloud", ...) and
+Each check belongs to an area: "web" for a running site, "code" for source code. A
+cloud or network module adds its own area: it registers checks with @check(area="cloud", ...) and
 passes its own context object to engine.run_checks. Nothing else has to change.
 """
 
@@ -30,6 +30,7 @@ def check(**details) -> Callable[[Callable[[Any], Outcome]], Callable[[Any], Out
 
 
 def all_checks(area: str | None = None) -> list[Check]:
+    import postureforge.code.checks  # noqa: F401
     import postureforge.web.checks  # noqa: F401  (importing registers the checks)
 
     return sorted(

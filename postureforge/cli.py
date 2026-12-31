@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from postureforge import __version__
+from postureforge.code import source
 from postureforge.engine import run_checks
 from postureforge.models import Severity, Status
 from postureforge.registry import all_checks, get_check
@@ -24,7 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         return args.command(args)
-    except (ScopeError, ScanError, OSError) as error:
+    except (ScopeError, ScanError, source.SourceError, OSError) as error:
         print(console.printable(f"Error: {error}"), file=sys.stderr)
         return EXIT_ERROR
     except KeyboardInterrupt:
@@ -42,16 +43,23 @@ def _parser() -> argparse.ArgumentParser:
     scan = commands.add_parser("scan", help="check a web app")
     scan.add_argument("target", help="a name from postureforge.toml, or a full address")
     scan.add_argument("--config", type=Path, default=Path("postureforge.toml"))
-    scan.add_argument("--output", type=Path, default=Path("reports"), help="folder for reports")
     scan.add_argument(
         "--delay", type=float, default=0.1, help="seconds to wait before each request"
     )
-    scan.add_argument(
-        "--fail-on",
-        choices=[s.label for s in Severity],
-        help="exit with code 1 if a finding is at least this severe",
-    )
+    _report_options(scan)
     scan.set_defaults(command=_scan)
+
+    code = commands.add_parser("code", help="read the source code of an app")
+    code.add_argument("folder", type=Path, help="the folder that holds the code")
+    code.add_argument(
+        "--permission-check",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="a function or class in the app that checks a permission (can be repeated)",
+    )
+    _report_options(code)
+    code.set_defaults(command=_code)
 
     checks = commands.add_parser("checks", help="list every check")
     checks.set_defaults(command=_checks)
@@ -67,6 +75,15 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _report_options(parser) -> None:
+    parser.add_argument("--output", type=Path, default=Path("reports"), help="folder for reports")
+    parser.add_argument(
+        "--fail-on",
+        choices=[s.label for s in Severity],
+        help="exit with code 1 if a finding is at least this severe",
+    )
+
+
 def _scan(args) -> int:
     scope = Scope.load(args.config)
     target = scope.find(args.target)
@@ -77,11 +94,22 @@ def _scan(args) -> int:
         report = run_checks("web", context.base_url, context, context.notes)
     finally:
         client.close()
-    print(console.render(report))
+    return _finish(args, report, target.name)
 
+
+def _code(args) -> int:
+    print(console.printable(f"Reading {args.folder} ..."))
+    project = source.load(args.folder, args.permission_check)
+    report = run_checks("code", project.root, project, project.notes)
+    return _finish(args, report, f"{project.root}-code")
+
+
+def _finish(args, report, name) -> int:
+    """Show the report, save it, and turn it into an exit code."""
+    print(console.render(report))
     args.output.mkdir(parents=True, exist_ok=True)
     stamp = re.sub(r"\D", "", report.started_at[:19])
-    name = re.sub(r"[^a-z0-9]+", "-", target.name.lower()).strip("-")
+    name = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
     base = args.output / f"{name}-{stamp}"
     for suffix, renderer in ((".html", html_report), (".json", json_report)):
         path = base.with_name(base.name + suffix)

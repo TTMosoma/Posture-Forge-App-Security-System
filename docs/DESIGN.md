@@ -59,6 +59,11 @@ Last, describe it in [docs/learn/](learn/README.md), so that it can be understoo
 
 ## Add an area
 
+Source code is `area="code"`, in `code/`. Its context is a `Project` with the files, and its
+practice app is `examples/bookshop/`: `weak` must fail every check and `hardened` must pass.
+It matches patterns instead of using a parser, because Python has none for C# built in. The
+cost is that a finding is a place to look, so every text about it says so.
+
 Cloud and network checks use `area="cloud"` or `area="network"` with their own context
 object in place of `WebContext`. The engine and reports work as they are.
 `registry.all_checks` needs to import the new package, and the command line needs a way

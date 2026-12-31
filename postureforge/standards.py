@@ -12,6 +12,9 @@ from postureforge.models import Reference
 # OWASP Application Security Verification Standard 5.0. (L1) is the baseline
 # level and (L3) the strictest.
 _ASVS = {
+    "1.2.1": "(L1) Output is encoded for the place where it is shown",
+    "1.2.4": "(L1) Database queries are parameterised",
+    "1.2.5": "(L1) Operating system commands are protected against injection",
     "3.3.1": "(L1) Cookies have the Secure attribute",
     "3.3.2": "(L2) Cookies set SameSite to suit their purpose",
     "3.3.4": "(L2) Cookies that scripts must not read have HttpOnly",
@@ -23,9 +26,13 @@ _ASVS = {
     "3.4.6": "(L2) CSP frame-ancestors controls who can frame the page",
     "3.4.8": "(L3) Cross-Origin-Opener-Policy isolates the page's window",
     "3.6.1": "(L3) External scripts and styles are integrity checked",
+    "8.2.1": "(L1) Functions are limited to users with explicit permission",
+    "8.2.2": "(L1) Data is limited to users with permission for that record",
+    "11.4.1": "(L1) Only approved hash functions are used",
     "12.1.1": "(L1) Only current TLS versions are enabled",
     "12.2.1": "(L1) TLS is used for all client connections, with no fallback",
     "12.2.2": "(L1) Public services use publicly trusted certificates",
+    "13.3.1": "(L2) Secrets are kept in a secret store, not in the code",
     "13.4.1": "(L1) Source control folders are not reachable",
     "13.4.2": "(L2) Debug modes are off in production",
     "13.4.3": "(L2) Directory listings are off",
@@ -39,6 +46,8 @@ _TOP10 = {
     "A01": "Broken Access Control",
     "A02": "Security Misconfiguration",
     "A04": "Cryptographic Failures",
+    "A05": "Injection",
+    "A07": "Authentication Failures",
     "A08": "Software or Data Integrity Failures",
     "A10": "Mishandling of Exceptional Conditions",
 }
@@ -55,6 +64,11 @@ _WSTG = {
     "CONF-12": "Testing for Content Security Policy",
     "CONF-14": "Test Other HTTP Security Header Misconfigurations",
     "IDNT-04": "Testing for Account Enumeration and Guessable User Account",
+    "ATHZ-02": "Testing for Bypassing Authorization Schema",
+    "ATHZ-04": "Testing for Insecure Direct Object References",
+    "INPV-05": "Testing for SQL Injection",
+    "INPV-12": "Testing for Command Injection",
+    "CLNT-01": "Testing for DOM-Based Cross Site Scripting",
     "SESS-02": "Testing for Cookies Attributes",
     "ERRH-02": "Testing for Stack Traces",
     "CRYP-01": "Testing for Weak Transport Layer Security",
@@ -65,18 +79,26 @@ _WSTG = {
 }
 
 _CWE = {
+    78: "Improper Neutralization of Special Elements used in an OS Command",
+    79: "Improper Neutralization of Input During Web Page Generation",
+    89: "Improper Neutralization of Special Elements used in an SQL Command",
     200: "Exposure of Sensitive Information to an Unauthorized Actor",
     209: "Generation of Error Message Containing Sensitive Information",
     295: "Improper Certificate Validation",
+    306: "Missing Authentication for Critical Function",
     319: "Cleartext Transmission of Sensitive Information",
     326: "Inadequate Encryption Strength",
+    328: "Use of Weak Hash",
     353: "Missing Support for Integrity Check",
     489: "Active Debug Code",
     527: "Exposure of Version-Control Repository",
     538: "Insertion of Sensitive Information into Externally-Accessible File",
     548: "Exposure of Information Through Directory Listing",
     614: "Sensitive Cookie in HTTPS Session Without 'Secure' Attribute",
+    639: "Authorization Bypass Through User-Controlled Key",
     693: "Protection Mechanism Failure",
+    798: "Use of Hard-coded Credentials",
+    862: "Missing Authorization",
     942: "Permissive Cross-domain Policy with Untrusted Domains",
     1004: "Sensitive Cookie Without 'HttpOnly' Flag",
     1021: "Improper Restriction of Rendered UI Layers or Frames",
@@ -84,6 +106,19 @@ _CWE = {
 }
 
 _GUIDES = {
+    "sql": (
+        "SQL Injection Prevention Cheat Sheet",
+        "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+    ),
+    "authorization": (
+        "Authorization Cheat Sheet",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+    ),
+    "idor": (
+        "Insecure Direct Object Reference Prevention Cheat Sheet",
+        "https://cheatsheetseries.owasp.org/cheatsheets/"
+        "Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html",
+    ),
     "headers": (
         "HTTP Headers Cheat Sheet",
         "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html",

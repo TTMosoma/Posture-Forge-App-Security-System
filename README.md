@@ -3,7 +3,7 @@
 Checks the security posture of systems you own, and explains every finding: why it
 matters, how it was tested, how to fix it, and which public standard it comes from.
 
-Version 0.1 checks **web apps**. Cloud and network checks are planned.
+It checks **web apps** from the outside and reads their **source code**. Cloud and network checks are planned.
 
 ## Try it
 
@@ -31,6 +31,19 @@ A scan of one page sends roughly 40 to 80 small, read-only requests. It never si
 guesses a password. A firewall may still notice it. If connections start to drop, slow down
 with `--delay 2`.
 
+## Read your app's code
+
+```
+postureforge code examples/bookshop/weak     # a practice app with every mistake
+postureforge code ../my-app
+```
+
+It reads C# and TypeScript on your computer and sends nothing anywhere. It looks for values
+pasted into SQL, commands or HTML, endpoints without a permission or owner check, and secrets.
+If your app has its own permission check, name it: `--permission-check MyGuard`.
+
+A finding is a place to look, not proof. Read the code there before you change anything.
+
 ## Learn from it
 
 ```
@@ -42,13 +55,13 @@ postureforge explain PF-WEB-011     # one check in full
 
 ## What it cannot tell you
 
-It looks from the outside, without signing in. It does not find flaws in your app's own
-logic, such as SQL injection or one user seeing another's data. "Unclear" means a check
-got no answer, which is not a pass.
+A scan looks from the outside, without signing in. Reading code finds places where a check
+seems to be missing, but it does not know your rules, so it cannot see a check that is wrong.
+"Unclear" means a check got no answer, which is not a pass.
 
 ## Use it in a build
 
-`postureforge scan <target> --fail-on high` exits with 1 if a finding is high or worse,
+`postureforge scan <target> --fail-on high`, or the same with `code`, exits with 1 if a finding is high or worse,
 and with 2 if the scan could not run.
 
 How it is built, and how to add a check: [docs/DESIGN.md](docs/DESIGN.md).
