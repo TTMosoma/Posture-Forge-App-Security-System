@@ -75,19 +75,25 @@ class Client:
         self._open: dict[tuple[str, str, int], http.client.HTTPConnection] = {}
 
     def request(
-        self, url: str, method: str = "GET", headers: dict[str, str] | None = None
+        self,
+        url: str,
+        method: str = "GET",
+        headers: dict[str, str] | None = None,
+        body: bytes | None = None,
     ) -> Response:
         for wait in self.retry_waits:
             try:
-                return self._request_once(url, method, headers)
+                return self._request_once(url, method, headers, body)
             except FetchError as error:
                 # Anything else, such as a refused connection, is a clear answer.
                 if not isinstance(error.__cause__, (ConnectionResetError, TimeoutError)):
                     raise
                 time.sleep(wait)
-        return self._request_once(url, method, headers)
+        return self._request_once(url, method, headers, body)
 
-    def _request_once(self, url: str, method: str, headers: dict[str, str] | None) -> Response:
+    def _request_once(
+        self, url: str, method: str, headers: dict[str, str] | None, body: bytes | None = None
+    ) -> Response:
         self.scope.require(url)
         scheme, host, port = split_origin(url)
         parts = urlsplit(url)
@@ -102,6 +108,7 @@ class Client:
             connection.request(
                 method,
                 path,
+                body=body,
                 headers={"User-Agent": f"PostureForge/{__version__}", **(headers or {})},
             )
             reply = connection.getresponse()

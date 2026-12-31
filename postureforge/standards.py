@@ -40,6 +40,7 @@ _ASVS = {
     "13.4.5": "(L2) API docs and monitoring pages are not exposed by accident",
     "13.4.6": "(L3) Detailed version information is not exposed",
     "13.4.7": "(L3) The web server only serves the file types it should",
+    "8.3.1": "(L1) Authorization is enforced on the server, not by client-side code",
 }
 
 _TOP10 = {
@@ -83,6 +84,7 @@ _CWE = {
     79: "Improper Neutralization of Input During Web Page Generation",
     89: "Improper Neutralization of Special Elements used in an SQL Command",
     200: "Exposure of Sensitive Information to an Unauthorized Actor",
+    285: "Improper Authorization",
     209: "Generation of Error Message Containing Sensitive Information",
     295: "Improper Certificate Validation",
     306: "Missing Authentication for Critical Function",
@@ -126,6 +128,14 @@ _GUIDES = {
     "tls": (
         "Transport Layer Security Cheat Sheet",
         "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+    ),
+    "injection": (
+        "SQL Injection Prevention Cheat Sheet",
+        "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+    ),
+    "authz": (
+        "Authorization Cheat Sheet",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
     ),
 }
 

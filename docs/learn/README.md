@@ -17,6 +17,7 @@ Read them in this order. Each feature only needs the ones before it.
 | [Exposed files and pages](web-exposure.md) | Things that should not be reachable |
 | [Encryption](web-transport.md) | HTTPS, TLS versions, certificates |
 | [Reading source code](code-reading.md) | Injection, missing access checks and secrets in the code |
+| [Pen testing](pen-testing.md) | Signing in and probing a test copy: injection, access control |
 
 ## A good order to build in
 
@@ -85,3 +86,4 @@ Code: `postureforge/web/checks/example.py`
 |---|---|
 | 2026-12-30 | Reading source code: 9 checks, `postureforge code` |
 | 2026-12-30 | First version: the core and the 25 web checks of v0.1 |
+| 2026-12-31 | Pen testing: active checks that sign in and probe a test copy (PF-PEN-001, PF-PEN-010, PF-PEN-011) |
