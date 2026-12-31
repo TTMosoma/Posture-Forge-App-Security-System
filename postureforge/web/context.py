@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit
 
 from postureforge.scope import DEFAULT_PORTS, Target, is_loopback, split_origin
-from postureforge.web.client import Client, FetchError, Response
+from postureforge.web.client import Client, FetchError, Response, https_proxy
 
 MAX_REDIRECTS = 5
 
@@ -77,6 +77,13 @@ def load(client: Client, target: Target) -> WebContext:
             "of authorised targets. If that site is yours too, list it and scan it instead."
         )
     context = WebContext(client, target.url, [first], hops)
+    if context.is_https and https_proxy(context.host):
+        # Many proxies replace the certificate with their own, so a TLS result seen
+        # through one would describe the proxy. Those checks connect directly instead.
+        context.notes.append(
+            "This computer uses a proxy. If the TLS and certificate checks are unclear, "
+            "run the scan from a network without one."
+        )
     for path in target.paths:
         url = urljoin(first.url, path)
         if url == first.url:

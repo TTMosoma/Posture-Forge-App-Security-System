@@ -44,6 +44,9 @@ def _parser() -> argparse.ArgumentParser:
     scan.add_argument("--config", type=Path, default=Path("postureforge.toml"))
     scan.add_argument("--output", type=Path, default=Path("reports"), help="folder for reports")
     scan.add_argument(
+        "--delay", type=float, default=0.1, help="seconds to wait before each request"
+    )
+    scan.add_argument(
         "--fail-on",
         choices=[s.label for s in Severity],
         help="exit with code 1 if a finding is at least this severe",
@@ -68,8 +71,12 @@ def _scan(args) -> int:
     scope = Scope.load(args.config)
     target = scope.find(args.target)
     print(console.printable(f"Scanning {target.url} ..."))
-    context = load(Client(scope), target)
-    report = run_checks("web", context.base_url, context, context.notes)
+    client = Client(scope, delay=args.delay)
+    try:
+        context = load(client, target)
+        report = run_checks("web", context.base_url, context, context.notes)
+    finally:
+        client.close()
     print(console.render(report))
 
     args.output.mkdir(parents=True, exist_ok=True)
