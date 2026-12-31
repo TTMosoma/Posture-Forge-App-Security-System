@@ -29,6 +29,6 @@ def open_site():
     """Load a URL into a WebContext the way a scan does."""
 
     def start(url, paths=()):
-        return load(Client(Scope(), timeout=3, delay=0), Target("t", url, "test", tuple(paths)))
+        return load(Client(Scope(), timeout=3, delay=0, retry_waits=()), Target("t", url, "test", tuple(paths)))
 
     return start

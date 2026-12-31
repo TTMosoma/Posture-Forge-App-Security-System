@@ -9,6 +9,13 @@ from html import escape
 
 from postureforge.models import Result, ScanReport, Severity, Status
 
+LIMITS = {
+    "web": "These checks look at the site from the outside, without signing in. They do not "
+    "find flaws in your app's own logic, so a clean report does not mean the site is secure.",
+    "code": "These checks look for patterns in the code. They do not run it or know your rules, "
+    "so a finding is a place to look, and a clean report does not mean the code is secure.",
+}
+
 STYLE = """
 :root { color-scheme: light dark; --line: #8884; --soft: #8881; }
 body { font: 16px/1.55 system-ui, sans-serif; max-width: 52rem; margin: 2.5rem auto; padding: 0 1rem; }
@@ -68,8 +75,7 @@ def render(report: ScanReport) -> str:
 <h2>To fix, worst first</h2>{findings}{unclear}
 <h2>Passed</h2>{_table(report.with_status(Status.PASS))}
 <h2>Did not apply</h2>{_table(report.with_status(Status.NOT_APPLICABLE))}
-<p class="meta">These checks look at the site from the outside, without signing in. They do
-not find flaws in your app's own logic, so a clean report does not mean the site is secure.</p>
+<p class="meta">{escape(LIMITS.get(report.area, ""))}</p>
 </body></html>
 """
 
