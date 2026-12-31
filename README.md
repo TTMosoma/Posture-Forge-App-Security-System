@@ -57,6 +57,8 @@ Every confirmed flaw is flagged loudly and comes with steps to reproduce it by h
 app signs people in with an emailed code or a passkey, sign in yourself and paste the session
 into a `manual` login. No AI service is needed; it is plain Python.
 
+[docs/learn/](docs/learn/README.md) explains how every feature works, and how to rebuild it in .NET.
+
 ## What it cannot tell you
 
 A scan looks from the outside, without signing in, so a clean scan is not proof the app is

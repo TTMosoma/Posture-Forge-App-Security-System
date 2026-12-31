@@ -163,7 +163,7 @@ high. Against the hardened app she gets 403: your port must pass.
 
 ---
 
-### Not yet covered
+## Not yet covered
 
 These are deliberate gaps, worth a line so you know what the checks do *not* prove:
 
