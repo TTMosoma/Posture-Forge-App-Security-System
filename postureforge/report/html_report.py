@@ -18,6 +18,11 @@ h1 { margin-bottom: 0; } h2 { margin-top: 2.5rem; } h4 { margin: 1.2rem 0 .3rem;
 .counts li { border: 1px solid var(--line); border-radius: .5rem; padding: .4rem .9rem; }
 .counts b { font-size: 1.4rem; margin-right: .3rem; }
 .note { border-left: 4px solid #c77700; padding: .3rem .9rem; background: var(--soft); }
+.redflag { border: 2px solid #b71c1c; border-left-width: 8px; border-radius: .5rem;
+  padding: .7rem 1rem; margin: 1rem 0; background: #b71c1c14; }
+.redflag b { color: #b71c1c; font-size: 1.1rem; }
+.repro { background: var(--soft); border-radius: .4rem; padding: .3rem .9rem; }
+.repro li { margin: .25rem 0; }
 details { border: 1px solid var(--line); border-radius: .5rem; margin: .6rem 0; padding: .7rem 1rem; }
 summary { cursor: pointer; font-weight: 600; }
 .id { opacity: .7; font-weight: 400; font-size: .85rem; }
@@ -39,6 +44,14 @@ def render(report: ScanReport) -> str:
         for s in sorted(Severity, reverse=True)
     )
     notes = "".join(f'<p class="note">{escape(n)}</p>' for n in report.notes)
+    serious = [r for r in failures if r.severity >= Severity.HIGH]
+    banner = ""
+    if serious:
+        banner = (
+            f'<div class="redflag"><b>&#9873; Red flags: {len(serious)} confirmed '
+            f"flaw(s) to act on now.</b><br>These are proven, not guesses. "
+            "Fix them before you go live.</div>"
+        )
     findings = "".join(_finding(r) for r in failures) or "<p>Nothing to fix was found.</p>"
     unclear = ""
     if untested:
@@ -51,7 +64,7 @@ def render(report: ScanReport) -> str:
 <title>PostureForge report: {escape(report.target)}</title><style>{STYLE}</style></head><body>
 <h1>Security posture report</h1>
 <p class="meta">{escape(report.target)}<br>Scanned {escape(report.started_at)}</p>
-<ul class="counts">{counts}</ul>{notes}
+<ul class="counts">{counts}</ul>{notes}{banner}
 <h2>To fix, worst first</h2>{findings}{unclear}
 <h2>Passed</h2>{_table(report.with_status(Status.PASS))}
 <h2>Did not apply</h2>{_table(report.with_status(Status.NOT_APPLICABLE))}
@@ -65,6 +78,10 @@ def _finding(result: Result) -> str:
     check, outcome = result.check, result.outcome
     label = result.severity.label
     evidence = "".join(f"<li><code>{escape(e)}</code></li>" for e in outcome.evidence)
+    repro = ""
+    if outcome.reproduction:
+        steps = "".join(f"<li>{escape(s)}</li>" for s in outcome.reproduction)
+        repro = f'<h4>See it yourself</h4><ol class="repro">{steps}</ol>'
     examples = "".join(
         f"<p>{escape(platform)}</p><pre>{escape(code)}</pre>"
         for platform, code in check.examples.items()
@@ -77,7 +94,7 @@ def _finding(result: Result) -> str:
     is_open = " open" if result.severity >= Severity.HIGH else ""
     return f"""<details{is_open}><summary><span class="badge {label}">{label}</span>
 {escape(outcome.summary)} <span class="id">{escape(check.id)}</span></summary>
-<h4>What was found</h4><ul>{evidence}</ul>
+<h4>What was found</h4><ul>{evidence}</ul>{repro}
 <h4>Why it matters</h4><p>{escape(check.why)}</p>
 <h4>How it was tested</h4><p>{escape(check.how)}</p>
 <h4>How to fix it</h4><p>{escape(check.fix)}</p>{examples}

@@ -16,6 +16,7 @@ def render(report: ScanReport) -> str:
             "severity": r.severity.label,
             "summary": r.outcome.summary,
             "evidence": list(r.outcome.evidence),
+            "reproduction": list(r.outcome.reproduction),
             "references": [asdict(reference) for reference in r.check.references],
         }
         for r in report.results

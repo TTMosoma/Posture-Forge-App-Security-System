@@ -48,6 +48,8 @@ class Outcome:
     evidence: tuple[str, ...] = ()
     # Set only when this case is better or worse than the check's usual severity.
     severity: Severity | None = None
+    # Steps to reproduce the finding by hand, so a person can see it for themselves.
+    reproduction: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -93,8 +95,8 @@ class ScanReport:
         return sorted(found, key=lambda r: (-r.severity, r.check.id))
 
 
-def failed(summary: str, evidence=(), severity: Severity | None = None) -> Outcome:
-    return Outcome(Status.FAIL, summary, tuple(evidence), severity)
+def failed(summary: str, evidence=(), severity: Severity | None = None, reproduction=()) -> Outcome:
+    return Outcome(Status.FAIL, summary, tuple(evidence), severity, tuple(reproduction))
 
 
 def passed(summary: str, evidence=()) -> Outcome:

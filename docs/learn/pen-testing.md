@@ -22,10 +22,23 @@ list. In .NET, treat this as a required `--i-own-this` confirmation plus the sam
 allowlist you already enforce for scanning.
 
 **How signing in works.** `Session` signs each test user in once and reuses it.
-Two ways are built in: `form` posts the fields and keeps the `Set-Cookie` session
+Three ways are built in: `form` posts the fields and keeps the `Set-Cookie` session
 cookie; `json` posts JSON and reads a token from the reply, then sends it as
-`Authorization: Bearer ...`. In .NET, an `HttpClient` with a `CookieContainer`
-covers the first; store and attach the bearer token yourself for the second.
+`Authorization: Bearer ...`; and `manual`, where you paste a session you captured
+yourself. Use `manual` when the app signs people in a way the tool cannot drive —
+an emailed one-time code, a passkey, or any multi-step flow: sign in the real way
+in a browser, copy the session cookie or token, and give it to each test user.
+In .NET, an `HttpClient` with a `CookieContainer` covers the first; store and
+attach the bearer token yourself for the second; for the third, just set the
+cookie or header you were handed.
+
+**Red flags and proof.** Every confirmed flaw is shown so it cannot be missed: the
+terminal prints a `RED FLAGS` banner and the HTML report a red panel, both counting
+the serious findings and marking them as proven rather than guesses. Findings that
+need a human look are listed separately and never counted as passes. Each finding
+also carries a **See it yourself** list — the exact requests to send, what comes
+back, and why that is wrong — so you can reproduce it by hand and learn from it. No
+password, token or pasted session is ever written to a report.
 
 ---
 
@@ -112,13 +125,69 @@ user, it should report "not applicable", not a pass.
 
 ---
 
+### PF-PEN-011: A role cannot reach an endpoint meant for others
+
+**Concept.** PF-PEN-010 asks whether one user can reach *another user's* record.
+This asks a different question: whether a *role* can reach an endpoint it should not
+touch at all. Screens routinely hide a page from a role while the endpoint behind it
+still answers — so a resident who is only meant to see their own details calls the
+address the staff page uses and gets the whole list. Hiding a button is not access
+control; the check has to be on the server, inside the endpoint.
+
+**How it works.**
+1. For each endpoint you list, sign in as the role you say should be refused.
+2. Request the endpoint.
+3. If it answers with data (a 2xx/3xx status, and your marker text if you gave one)
+   instead of refusing with 401, 403 or 404, that role is reaching something it
+   should not. Flag it.
+4. You tell the tool which role should be refused and where, because only you know
+   your app's rules — it cannot guess them.
+
+**In .NET.** This is function-level (endpoint) authorization. In ASP.NET Core,
+protect the endpoint itself — `.RequireAuthorization("CanReadPeople")` or an
+`[Authorize(Policy = ...)]` attribute on the handler — not just the Angular route
+that normally calls it. The detector is one sign-in and one GET per endpoint; the
+weakness is entirely that the endpoint trusts the caller because the UI usually
+hides it.
+
+**Test your port.** Against the weak practice app, an ordinary user (`alice`) can
+GET `/api/all-orders` and see everyone's orders: your port must report this failed,
+high. Against the hardened app she gets 403: your port must pass.
+
+**Read up.**
+- OWASP ASVS 5.0 §8.2.2 and §8.3.1 — function-level access, enforced server-side
+- OWASP Top 10:2025 A01 — Broken Access Control
+- OWASP WSTG-ATHZ-02 — Bypassing Authorization Schema
+- CWE-285 — Improper Authorization
+- [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+
+---
+
 ### Not yet covered
 
 These are deliberate gaps, worth a line so you know what the checks do *not* prove:
 
+These active checks all read data and compare what came back. That shape catches
+*read* access flaws and injection well, and misses whole classes of flaw that need
+to change state, reason about a workflow, or know your rules in detail. Be plain
+with yourself about the gaps:
+
 - **Blind injection** (no error shown): would need timing or true/false comparisons.
 - **POST and JSON-body inputs**: only query-string inputs are probed so far.
-- **Multi-step or passwordless sign-in** (for example emailed one-time codes or
-  passkeys): only form-cookie and token logins are supported today.
-- **Function-level access** (a normal user reaching an admin action) as distinct
-  from object-level access.
+- **Write-side access** — whether a user can *change or delete* something that is not
+  theirs (end a role, edit a record). The checks only read, so they cannot prove a
+  write flaw without risking real damage.
+- **Account and sign-in logic** — taking over another account by changing an email,
+  guessing codes, or re-using a token. These are specific to how your app signs
+  people in and cannot be found by a general probe.
+- **Privilege escalation through a write** — inviting or granting someone more access
+  than you hold, or widening a scope by sending it twice. Catching this needs to know
+  your permission model, not just send a request.
+- **Time- and state-dependent flaws** — a former owner still seeing a sold unit, say.
+  Proving these needs a change over time, which a single run cannot set up.
+- **Anything behind a sign-in the tool cannot drive** unless you supply the session
+  yourself with a `manual` login.
+
+A clean pen-test run is not a clean bill of health. Reading the code by hand still
+finds flaws no general tool can, which is why PostureForge also has a code-reading
+area, and why serious apps get a human review as well.

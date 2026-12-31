@@ -40,8 +40,8 @@ postureforge explain PF-WEB-011     # one check in full
 ## Find flaws in the app's own logic (pen testing)
 
 The scan above looks from the outside, without signing in. To find flaws in the app's own
-logic, such as SQL injection or one user reading another user's data, PostureForge can sign
-in and probe a **test copy** of your app:
+logic — SQL injection, one user reading another user's records, or a role reaching an
+endpoint it should not — PostureForge can sign in and probe a **test copy** of your app:
 
 ```
 postureforge pentest-demo                  # a weak practice app, on your computer only
@@ -52,6 +52,10 @@ Copy `pentest.example.toml` to `pentest.toml` and point it at your test copy. Th
 send attack-shaped requests, so `pentest.toml` must set `active_testing_authorised = true`
 and the target must still be loopback or a listed site. **Never run them on a live site.**
 git ignores `pentest.toml` because it holds passwords.
+
+Every confirmed flaw is flagged loudly and comes with steps to reproduce it by hand. If the
+app signs people in with an emailed code or a passkey, sign in yourself and paste the session
+into a `manual` login. No AI service is needed; it is plain Python.
 
 ## What it cannot tell you
 
