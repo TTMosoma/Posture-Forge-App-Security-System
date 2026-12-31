@@ -28,7 +28,8 @@ any site that is not listed, and git ignores the list and the reports because th
 describe real weaknesses.
 
 A scan of one page sends roughly 40 to 80 small, read-only requests. It never signs in, submits a form or
-guesses a password. A firewall may still notice it.
+guesses a password. A firewall may still notice it. If connections start to drop, slow down
+with `--delay 2`.
 
 ## Read your app's code
 

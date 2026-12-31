@@ -43,6 +43,9 @@ def _parser() -> argparse.ArgumentParser:
     scan = commands.add_parser("scan", help="check a web app")
     scan.add_argument("target", help="a name from postureforge.toml, or a full address")
     scan.add_argument("--config", type=Path, default=Path("postureforge.toml"))
+    scan.add_argument(
+        "--delay", type=float, default=0.1, help="seconds to wait before each request"
+    )
     _report_options(scan)
     scan.set_defaults(command=_scan)
 
@@ -85,8 +88,12 @@ def _scan(args) -> int:
     scope = Scope.load(args.config)
     target = scope.find(args.target)
     print(console.printable(f"Scanning {target.url} ..."))
-    context = load(Client(scope), target)
-    report = run_checks("web", context.base_url, context, context.notes)
+    client = Client(scope, delay=args.delay)
+    try:
+        context = load(client, target)
+        report = run_checks("web", context.base_url, context, context.notes)
+    finally:
+        client.close()
     return _finish(args, report, target.name)
 
 
